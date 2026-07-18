@@ -1,0 +1,6 @@
+{
+  "name": "Opifex",
+  "description": "A production-grade AI software development platform and application builder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
