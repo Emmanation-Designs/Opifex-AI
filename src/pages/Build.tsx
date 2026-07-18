@@ -61,7 +61,7 @@ export default function Build() {
   
   // Simulator navigation items
   const [simulatorPage, setSimulatorPage] = useState<'dashboard' | 'projects' | 'workspace' | 'settings'>('projects');
-  const [simulatorUrl, setSimulatorUrl] = useState('/#/projects');
+  const [simulatorUrl, setSimulatorUrl] = useState('/projects');
 
   // Code editor states
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({ 'src': true });
@@ -98,7 +98,7 @@ export default function Build() {
 
   // Update address bar when simulator page changes
   useEffect(() => {
-    setSimulatorUrl(`/#/${simulatorPage}`);
+    setSimulatorUrl(`/${simulatorPage}`);
   }, [simulatorPage]);
 
   // Find a file node by path
