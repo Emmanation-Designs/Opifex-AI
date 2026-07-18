@@ -7,20 +7,11 @@ import Projects from './pages/Projects';
 import Build from './pages/Build';
 import Settings from './pages/Settings';
 import Auth from './pages/Auth';
+import AuthCallback from './pages/AuthCallback';
 import NotFound from './pages/NotFound';
 import { ErrorBoundary } from './components/ErrorBoundary';
-
-// ProtectedRoute Wrapper Component
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user } = useStore();
-  
-  if (!user) {
-    // If user is not authenticated, redirect to /auth
-    return <Navigate to="/auth" replace />;
-  }
-
-  return <>{children}</>;
-}
+import { SessionProvider } from './components/auth/SessionProvider';
+import AuthGuard from './components/auth/AuthGuard';
 
 export default function App() {
   const { theme } = useStore();
@@ -36,57 +27,68 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <Router>
-        <Routes>
-          {/* Auth Page - Standalone Layout */}
-          <Route path="/auth" element={<Auth />} />
+      <SessionProvider>
+        <Router>
+          <Routes>
+            {/* Auth Page - Standalone Layout */}
+            <Route path="/auth" element={<Auth />} />
 
-          {/* Core App Workspace Pages - Wrapped in MainLayout & ProtectedRoute */}
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <MainLayout>
-                  <Home />
-                </MainLayout>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/projects"
-            element={
-              <ProtectedRoute>
-                <MainLayout>
-                  <Projects />
-                </MainLayout>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/build"
-            element={
-              <ProtectedRoute>
-                <MainLayout>
-                  <Build />
-                </MainLayout>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/settings"
-            element={
-              <ProtectedRoute>
-                <MainLayout>
-                  <Settings />
-                </MainLayout>
-              </ProtectedRoute>
-            }
-          />
+            {/* OAuth Callback Redirect Endpoint */}
+            <Route path="/auth/callback" element={<AuthCallback />} />
 
-          {/* 404 Fallback - Standalone layout */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Router>
+            {/* Dashboard Redirect handler */}
+            <Route
+              path="/dashboard"
+              element={<Navigate to="/" replace />}
+            />
+
+            {/* Core App Workspace Pages - Wrapped in MainLayout & AuthGuard */}
+            <Route
+              path="/"
+              element={
+                <AuthGuard>
+                  <MainLayout>
+                    <Home />
+                  </MainLayout>
+                </AuthGuard>
+              }
+            />
+            <Route
+              path="/projects"
+              element={
+                <AuthGuard>
+                  <MainLayout>
+                    <Projects />
+                  </MainLayout>
+                </AuthGuard>
+              }
+            />
+            <Route
+              path="/build"
+              element={
+                <AuthGuard>
+                  <MainLayout>
+                    <Build />
+                  </MainLayout>
+                </AuthGuard>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <AuthGuard>
+                  <MainLayout>
+                    <Settings />
+                  </MainLayout>
+                </AuthGuard>
+              }
+            />
+
+            {/* 404 Fallback - Standalone layout */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Router>
+      </SessionProvider>
     </ErrorBoundary>
   );
 }

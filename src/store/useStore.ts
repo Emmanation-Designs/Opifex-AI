@@ -9,7 +9,9 @@ interface AppState {
 
   // Auth state
   user: UserProfile | null;
+  isAuthLoading: boolean;
   setUser: (user: UserProfile | null) => void;
+  setAuthLoading: (loading: boolean) => void;
   login: (email: string, name: string) => void;
   logout: () => void;
 
@@ -193,14 +195,10 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   // Auth state
-  user: {
-    id: 'usr-default',
-    email: 'architect@opifex.run',
-    name: 'Lead Architect',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
-    role: 'Principal Engineer'
-  },
+  user: null,
+  isAuthLoading: true,
   setUser: (user) => set({ user }),
+  setAuthLoading: (isAuthLoading) => set({ isAuthLoading }),
   login: (email, name) => {
     const user: UserProfile = {
       id: 'usr-' + Math.random().toString(36).substr(2, 9),
